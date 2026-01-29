@@ -1,46 +1,39 @@
 # app/ui/tabs/temperature_tab.py
 
-import tkinter as tk
 from tkinter import ttk
 from typing import Optional
 
 from app.models.weather_metric import WeatherMetric
 from app.ui.components.stats_panel import StatsPanel
+from app.ui.components.graph_panel import GraphPanel
 
 
 class TemperatureTab(ttk.Frame):
-    """
-    Tab UI for Temperature data.
-    Shows:
-    - Trend graph (placeholder for now)
-    - Current / Avg / Min / Max stats
-    """
-
     def __init__(self, parent, metric: Optional[WeatherMetric] = None, *args, **kwargs):
         super().__init__(parent, *args, **kwargs)
 
         self.metric = metric
 
-        # ---------- Layout Frames ----------
-        self.graph_frame = ttk.Frame(self)
-        self.stats_frame = ttk.Frame(self)
-
-        self.graph_frame.pack(fill="both", expand=True, padx=10, pady=10)
-        self.stats_frame.pack(fill="x", padx=10, pady=(0, 10))
-
-        # ---------- Graph Placeholder ----------
-        self.graph_placeholder = ttk.Label(
-            self.graph_frame,
-            text="Temperature graph will appear here",
-            anchor="center"
+        # Graph
+        self.graph = GraphPanel(
+            self,
+            title="Temperature - Last 30 Days",
+            ylabel="°C"
         )
-        self.graph_placeholder.pack(fill="both", expand=True)
+        self.graph.pack(fill="both", expand=True, padx=10, pady=10)
 
-        # ---------- Stats Panel ----------
-        self.stats_panel = StatsPanel(self.stats_frame, metric=self.metric)
-        self.stats_panel.pack(anchor="e")
+        # Stats
+        self.stats_panel = StatsPanel(self, metric=self.metric)
+        self.stats_panel.pack(anchor="e", padx=10, pady=(0, 10))
+
+        if self.metric:
+            self.update_metric(self.metric)
 
     def update_metric(self, metric: WeatherMetric):
-        """Update the tab with new temperature data."""
         self.metric = metric
         self.stats_panel.update_metric(metric)
+
+        if metric.has_data():
+            self.graph.plot(metric.dates, metric.values)
+        else:
+            self.graph.clear()

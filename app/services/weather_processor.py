@@ -70,14 +70,6 @@ def process_weather_data(df: pd.DataFrame) -> Dict[str, WeatherMetric]:
         unit="°C"
     )
 
-    # Humidity → relative humidity
-    metrics["humidity"] = _build_metric(
-        name="Humidity",
-        df=df,
-        column="rhum",
-        unit="%"
-    )
-
     # Wind Speed
     metrics["wind"] = _build_metric(
         name="Wind Speed",

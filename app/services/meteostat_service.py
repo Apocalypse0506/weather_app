@@ -23,25 +23,28 @@ def fetch_weather_data(
     - rhum (%)
     - wspd (km/h)
     """
-    city = resolve_city(city_name)
-    if not city:
+    city_location = resolve_city(city_name)
+
+    if not city_location:
         return None
 
-    # Date range
-    end_date = datetime.now()
-    start_date = end_date - timedelta(days=days)
-
-    location = Point(city.latitude, city.longitude)
-
     try:
+        # ✅ city_location is a tuple: (latitude, longitude)
+        latitude, longitude = city_location
+
+        end_date = datetime.now()
+        start_date = end_date - timedelta(days=days)
+
+        location = Point(latitude, longitude)
+
         data = Daily(location, start_date, end_date)
         df = data.fetch()
 
         if df.empty:
             return None
 
-        # Ensure required columns exist (even if empty)
-        required_columns = ["tavg", "tmin", "tmax", "rhum", "wspd"]
+        # Ensure required columns exist
+        required_columns = ["tavg", "tmin", "tmax", "wspd"]
         for col in required_columns:
             if col not in df.columns:
                 df[col] = pd.NA
@@ -49,6 +52,5 @@ def fetch_weather_data(
         return df
 
     except Exception as e:
-        # Let higher layers decide how to show errors
         print(f"[Meteostat Service] Error fetching data: {e}")
         return None
